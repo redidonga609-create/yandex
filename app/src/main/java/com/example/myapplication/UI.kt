@@ -5,7 +5,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.yandex.mapkit.geometry.Polyline
@@ -13,6 +12,7 @@ import com.yandex.mapkit.map.CameraPosition
 import com.yandex.mapkit.map.InputListener
 import com.yandex.mapkit.map.MapObjectCollection
 import com.yandex.mapkit.mapview.MapView
+import com.example.myapplication.ui.theme.AppColors
 import java.lang.ref.WeakReference
 
 @Composable
@@ -27,7 +27,6 @@ fun MapScreen(modifier: Modifier = Modifier, viewModel: MapViewModel) {
                 map: com.yandex.mapkit.map.Map,
                 point: com.yandex.mapkit.geometry.Point
             ) {
-                // moveCamera = false — камера НЕ двигается при тапе
                 viewModel.addPoint(point, moveCamera = false)
             }
 
@@ -55,11 +54,12 @@ fun MapScreen(modifier: Modifier = Modifier, viewModel: MapViewModel) {
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
                 modifier = Modifier.weight(1f),
-                placeholder = { Text("Введите адрес...") },
-                singleLine = true
+                placeholder = { Text("Введите адрес...", style = AppTypography.InputText) },
+                singleLine = true,
+                textStyle = AppTypography.InputText
             )
             Button(onClick = { viewModel.searchAddress(searchQuery) }) {
-                Text("Найти")
+                Text("Найти", style = AppTypography.ButtonText)
             }
         }
 
@@ -69,8 +69,8 @@ fun MapScreen(modifier: Modifier = Modifier, viewModel: MapViewModel) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 4.dp),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.primary
+                style = AppTypography.DistanceText,
+                color = AppColors.PrimaryBlue
             )
         }
 
@@ -93,28 +93,26 @@ fun MapScreen(modifier: Modifier = Modifier, viewModel: MapViewModel) {
 
                     collection.clear()
 
-                    // Рисуем маркеры
                     points.forEach { point ->
                         collection.addPlacemark().apply {
                             geometry = point
                         }
                     }
 
-                    // Рисуем линию между двумя последними точками
                     if (points.size >= 2) {
                         val lastPoint = points.last()
                         val prevPoint = points[points.size - 2]
 
                         val polyline = collection.addPolyline()
                         polyline.geometry = Polyline(listOf(prevPoint, lastPoint))
+
+                        // Используем методы вместо свойств для MapKit
                         @Suppress("DEPRECATION")
-                        polyline.setStrokeColor(android.graphics.Color.BLUE)
+                        polyline.setStrokeColor(AppColors.MapKit.POLYLINE_COLOR)
                         @Suppress("DEPRECATION")
-                        polyline.setStrokeWidth(5f)
+                        polyline.setStrokeWidth(AppColors.MapKit.POLYLINE_WIDTH)
                     }
 
-                    // Перемещаем камеру ТОЛЬКО если есть цель от поиска
-                    // При этом сохраняем ТЕКУЩИЙ зум, азимут и наклон
                     if (cameraTarget != null) {
                         @Suppress("DEPRECATION")
                         val currentPos = mapView.map.cameraPosition
@@ -122,12 +120,11 @@ fun MapScreen(modifier: Modifier = Modifier, viewModel: MapViewModel) {
                         mapView.map.move(
                             CameraPosition(
                                 cameraTarget,
-                                currentPos.zoom,      // Сохраняем текущий зум
-                                currentPos.azimuth,   // Сохраняем текущий поворот
-                                currentPos.tilt       // Сохраняем текущий наклон
+                                currentPos.zoom,
+                                currentPos.azimuth,
+                                currentPos.tilt
                             )
                         )
-                        // Сбрасываем цель, чтобы камера не двигалась при следующих тапах
                         viewModel.onCameraMovedToTarget()
                     }
                 },
@@ -140,9 +137,9 @@ fun MapScreen(modifier: Modifier = Modifier, viewModel: MapViewModel) {
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
                         .padding(16.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color.Red)
+                    colors = ButtonDefaults.buttonColors(containerColor = AppColors.ErrorRed)
                 ) {
-                    Text("Очистить")
+                    Text("Очистить", style = AppTypography.ButtonText)
                 }
             }
         }
