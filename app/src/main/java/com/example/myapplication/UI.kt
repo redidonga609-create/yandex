@@ -114,7 +114,6 @@ fun MapScreen(modifier: Modifier = Modifier, viewModel: MapViewModel) {
                         polyline.setStrokeWidth(AppColors.MapKit.POLYLINE_WIDTH)
                     }
 
-                    // Перемещаем камеру ТОЛЬКО если есть цель от поиска (cameraTarget != null)
                     if (cameraTarget != null) {
                         @Suppress("DEPRECATION")
                         mapView.map.move(
