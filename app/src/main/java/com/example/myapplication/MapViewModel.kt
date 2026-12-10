@@ -52,7 +52,7 @@ class MapViewModel : ViewModel() {
         }
     }
 
-    // Добавляем параметр moveCamera: при тапе — false, при поиске — true
+
     fun addPoint(point: Point, moveCamera: Boolean = false) {
         Log.d(TAG, "Adding point: ${point.latitude}, ${point.longitude}, moveCamera=$moveCamera")
         val newPoints = state.points + point

@@ -158,13 +158,13 @@ fun MapScreen(modifier: Modifier = Modifier, viewModel: MapViewModel) {
     }
 }
 
-// Функция обработки скролла вынесена отдельно
+
 private fun MapView.handleScroll(event: MotionEvent) {
     @Suppress("DEPRECATION")
     val currentZoom = map.cameraPosition.zoom
     val scrollValue = event.getAxisValue(MotionEvent.AXIS_VSCROLL)
 
-    // Прокрутка вверх — приближение, вниз — отдаление
+
     val zoomStep = 0.5f // Более плавный зум
     val newZoom = if (scrollValue > 0) {
         (currentZoom + zoomStep).coerceAtMost(21f)
