@@ -1,7 +1,5 @@
 package com.example.myapplication
 
-import android.annotation.SuppressLint
-import android.view.MotionEvent
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -15,9 +13,9 @@ import com.yandex.mapkit.map.InputListener
 import com.yandex.mapkit.map.MapObjectCollection
 import com.yandex.mapkit.mapview.MapView
 import com.example.myapplication.ui.theme.AppColors
+
 import java.lang.ref.WeakReference
 
-@SuppressLint("ClickableViewAccessibility")
 @Composable
 fun MapScreen(modifier: Modifier = Modifier, viewModel: MapViewModel) {
     var searchQuery by remember { mutableStateOf("") }
@@ -30,6 +28,7 @@ fun MapScreen(modifier: Modifier = Modifier, viewModel: MapViewModel) {
                 map: com.yandex.mapkit.map.Map,
                 point: com.yandex.mapkit.geometry.Point
             ) {
+                // moveCamera = false — камера НЕ двигается при тапе
                 viewModel.addPoint(point, moveCamera = false)
             }
 
@@ -88,16 +87,6 @@ fun MapScreen(modifier: Modifier = Modifier, viewModel: MapViewModel) {
 
                         @Suppress("DEPRECATION")
                         mapObjectCollection = map.mapObjects.addCollection()
-
-                        // Перехватываем события через dispatchTouchEvent
-                        setOnTouchListener { _, event ->
-                            if (event.action == MotionEvent.ACTION_SCROLL) {
-                                handleScroll(event)
-                                true // Потребляем событие
-                            } else {
-                                false // Передаём дальше (тапы, жесты)
-                            }
-                        }
                     }
                 },
                 update = { _ ->
@@ -125,16 +114,15 @@ fun MapScreen(modifier: Modifier = Modifier, viewModel: MapViewModel) {
                         polyline.setStrokeWidth(AppColors.MapKit.POLYLINE_WIDTH)
                     }
 
+                    // Перемещаем камеру ТОЛЬКО если есть цель от поиска (cameraTarget != null)
                     if (cameraTarget != null) {
-                        @Suppress("DEPRECATION")
-                        val currentPos = mapView.map.cameraPosition
                         @Suppress("DEPRECATION")
                         mapView.map.move(
                             CameraPosition(
                                 cameraTarget,
-                                currentPos.zoom,
-                                currentPos.azimuth,
-                                currentPos.tilt
+                                15f,  // Приближаем к найденной точке
+                                0.0f,
+                                0.0f
                             )
                         )
                         viewModel.onCameraMovedToTarget()
@@ -156,29 +144,4 @@ fun MapScreen(modifier: Modifier = Modifier, viewModel: MapViewModel) {
             }
         }
     }
-}
-
-
-private fun MapView.handleScroll(event: MotionEvent) {
-    @Suppress("DEPRECATION")
-    val currentZoom = map.cameraPosition.zoom
-    val scrollValue = event.getAxisValue(MotionEvent.AXIS_VSCROLL)
-
-
-    val zoomStep = 0.5f // Более плавный зум
-    val newZoom = if (scrollValue > 0) {
-        (currentZoom + zoomStep).coerceAtMost(21f)
-    } else {
-        (currentZoom - zoomStep).coerceAtLeast(2f)
-    }
-
-    @Suppress("DEPRECATION")
-    map.move(
-        CameraPosition(
-            map.cameraPosition.target,
-            newZoom,
-            map.cameraPosition.azimuth,
-            map.cameraPosition.tilt
-        )
-    )
 }

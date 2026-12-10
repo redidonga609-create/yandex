@@ -38,7 +38,6 @@ class MapViewModel : ViewModel() {
     data class MapState(
         val points: List<Point> = emptyList(),
         val distanceText: String = "",
-        // Точка, к которой нужно переместить камеру (только при поиске)
         val cameraTarget: Point? = null
     )
 
@@ -52,7 +51,7 @@ class MapViewModel : ViewModel() {
         }
     }
 
-
+    // moveCamera: true при поиске, false при тапе
     fun addPoint(point: Point, moveCamera: Boolean = false) {
         Log.d(TAG, "Adding point: ${point.latitude}, ${point.longitude}, moveCamera=$moveCamera")
         val newPoints = state.points + point
@@ -64,7 +63,6 @@ class MapViewModel : ViewModel() {
         )
     }
 
-    // Вызывается из UI после того, как камера была перемещена
     fun onCameraMovedToTarget() {
         state = state.copy(cameraTarget = null)
     }
