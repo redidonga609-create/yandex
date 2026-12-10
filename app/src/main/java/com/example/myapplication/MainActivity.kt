@@ -12,7 +12,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        MapKitFactory.setApiKey("aa71fed9-97a4-41b6-ac1c-8ea7afb601f7")
+        MapKitFactory.setApiKey(ApiKeys.YANDEX_MAPS)
         MapKitFactory.initialize(this)
         viewModel.initSearch(this)
         setContent {
